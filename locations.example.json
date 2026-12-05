@@ -1,0 +1,27 @@
+{
+  "members": [
+    { "id": "alice", "name": "Alice", "lat": 51.5074, "lon": -0.1278, "area": "Central", "labelPos": "top" },
+    { "id": "bob",   "name": "Bob",   "lat": 51.5155, "lon": -0.0922, "area": "East",    "labelPos": "right" },
+    { "id": "carol", "name": "Carol", "lat": 51.4975, "lon": -0.1357, "area": "South",   "labelPos": "bottom" }
+  ],
+  "eras": [
+    {
+      "tickDay": "Initial",
+      "tickYr": "start",
+      "dateLabel": "Before 12 Mar 2025",
+      "fullDate": "Before 12 Mar 2025",
+      "event": "Initial map",
+      "subtitle": "Starting positions before recorded moves",
+      "moverId": null
+    },
+    {
+      "tickDay": "12 Mar",
+      "tickYr": "2025",
+      "dateLabel": "12 Mar 2025",
+      "fullDate": "12 Mar 2025",
+      "event": "Alice moved",
+      "moverId": "alice",
+      "from": { "lat": 51.5220, "lon": -0.1546 }
+    }
+  ]
+}

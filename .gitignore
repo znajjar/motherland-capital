@@ -1,0 +1,17 @@
+# Local secrets and personal data (never commit)
+.env
+.env.*
+!.env.example
+locations.json
+*.secret
+*.secret.*
+secrets/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

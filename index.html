@@ -1,0 +1,2232 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" id="meta-theme-color" content="#f5f5f3" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="Motherland friend group map with historical timeline and midpoint trajectory." />
+  <title>Motherland</title>
+
+  <!-- Minimal Hammer & Sickle inline SVG favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318181b'/%3E%3Cg fill='%23b91c1c' stroke='%23b91c1c'%3E%3Cpath stroke='none' d='M12.88 4.61 A10.6 10.6 0 1 1 8.44 22.43 A9.57 9.57 0 1 0 12.88 4.61 Z'/%3E%3Cline x1='10' y1='21.9' x2='5.6' y2='26.3' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='12.3' y1='11.9' x2='25.2' y2='24.8' stroke-width='2.7' stroke-linecap='round'/%3E%3Cpolygon stroke='none' points='8.34,13.03 11.17,15.86 15.41,11.62 15.34,8.86 13.22,8.15'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <!-- Typography (graceful system fallback) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet 1.9.4 (graceful SVG fallback if offline) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+
+  <style>
+    @layer base, chrome, sheet, map;
+
+    @layer base {
+      :root {
+        --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+        --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+        /* Light Theme — Warm Alabaster Editorial Cartography */
+        --bg: #f4f4f1;
+        --glass: rgba(252, 252, 250, 0.91);
+        --glass-strong: rgba(255, 255, 255, 0.97);
+        --surface-2: rgba(24, 24, 27, 0.055);
+        --surface-active: #ffffff;
+        --border: rgba(24, 24, 27, 0.1);
+        --border-strong: rgba(24, 24, 27, 0.18);
+        --shadow: 0 6px 20px rgba(24, 24, 27, 0.09), 0 1px 2px rgba(24, 24, 27, 0.06);
+
+        --ink: #18181b;
+        --ink-inv: #fafaf9;
+        --ink-muted: #52525b;
+        --ink-faint: #71717a;
+
+        --crimson: #991b1b;
+        --gold: #9a6714;
+        --cyan: #2b6cb0;
+
+        --pin-fill: #18181b;
+        --pin-stroke: #ffffff;
+        --pin-label-bg: rgba(255, 255, 255, 0.95);
+        --pin-label-ink: #18181b;
+        --pin-label-border: rgba(24, 24, 27, 0.14);
+        --center-badge-bg: #ffffff;
+
+        color-scheme: light;
+      }
+
+      html[data-theme="dark"] {
+        --bg: #0b0b0d;
+        --glass: rgba(20, 20, 23, 0.89);
+        --glass-strong: rgba(22, 22, 26, 0.96);
+        --surface-2: rgba(255, 255, 255, 0.065);
+        --surface-active: rgba(255, 255, 255, 0.13);
+        --border: rgba(255, 255, 255, 0.09);
+        --border-strong: rgba(255, 255, 255, 0.18);
+        --shadow: 0 8px 26px rgba(0, 0, 0, 0.48), 0 1px 2px rgba(0, 0, 0, 0.32);
+
+        --ink: #ededeb;
+        --ink-inv: #111113;
+        --ink-muted: #9898a0;
+        --ink-faint: #6c6c75;
+
+        --crimson: #cf5555;
+        --gold: #d4a24c;
+        --cyan: #6ba3d6;
+
+        --pin-fill: #ededeb;
+        --pin-stroke: #111113;
+        --pin-label-bg: rgba(20, 20, 23, 0.92);
+        --pin-label-ink: #ededeb;
+        --pin-label-border: rgba(255, 255, 255, 0.13);
+        --center-badge-bg: #141417;
+
+        color-scheme: dark;
+      }
+
+      *, *::before, *::after {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        line-height: 1.4;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--crimson);
+        outline-offset: 2px;
+      }
+    }
+
+    @layer chrome {
+      /* Full-page Edge-to-Edge Map */
+      #map {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100dvh;
+        background: var(--bg);
+        z-index: 1;
+      }
+
+      /* Floating Top Bar */
+      .top-bar {
+        position: fixed;
+        top: max(12px, env(safe-area-inset-top));
+        left: max(12px, env(safe-area-inset-left));
+        right: max(12px, env(safe-area-inset-right));
+        z-index: 500;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        pointer-events: none;
+
+        & > * {
+          pointer-events: auto;
+        }
+      }
+
+      .brand-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 38px;
+        padding: 0 11px 0 8px;
+        border-radius: 10px;
+        background: var(--glass);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        transition: background 160ms ease, border-color 160ms ease;
+
+        &:hover {
+          border-color: var(--border-strong);
+        }
+      }
+
+      .logo-badge {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        display: grid;
+        place-items: center;
+        background: var(--surface-2);
+        color: var(--crimson);
+        flex: none;
+
+        & svg {
+          width: 15px;
+          height: 15px;
+          display: block;
+        }
+      }
+
+      .brand-title {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .brand-count {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 500;
+        padding: 1px 6px;
+        border-radius: 6px;
+        background: var(--surface-2);
+        color: var(--ink-muted);
+      }
+
+      .top-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .fab-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: var(--glass);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        color: var(--ink);
+        transition: background 160ms ease, border-color 160ms ease;
+
+        &:hover {
+          background: var(--glass-strong);
+          border-color: var(--border-strong);
+        }
+
+        &[aria-expanded="true"] {
+          border-color: var(--ink);
+        }
+
+        & svg {
+          width: 17px;
+          height: 17px;
+          display: block;
+        }
+      }
+
+      html[data-theme="light"] .icon-sun { display: none; }
+      html[data-theme="dark"] .icon-moon { display: none; }
+
+      /* Compact Settings / Options Popover */
+      .options-popover {
+        position: fixed;
+        top: calc(max(12px, env(safe-area-inset-top)) + 46px);
+        right: max(12px, env(safe-area-inset-right));
+        z-index: 520;
+        width: 244px;
+        padding: 10px;
+        border-radius: 12px;
+        background: var(--glass-strong);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        transform-origin: top right;
+
+        &[hidden] {
+          display: none;
+        }
+      }
+
+      .opt-label {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        padding: 2px 6px 3px;
+      }
+
+      /* Calculation Method Segmented Control inside Settings */
+      .method-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 3px;
+        padding: 3px;
+        border-radius: 9px;
+        background: var(--surface-2);
+        margin-bottom: 2px;
+      }
+
+      .method-tab {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        height: 28px;
+        border-radius: 6px;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--ink-muted);
+        transition: background 140ms ease, color 140ms ease, box-shadow 140ms ease;
+
+        &[aria-checked="true"] {
+          background: var(--surface-active);
+          color: var(--ink);
+          font-weight: 600;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+      }
+
+      .tab-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex: none;
+      }
+
+      .tab-diamond {
+        width: 6px;
+        height: 6px;
+        border-radius: 1px;
+        transform: rotate(45deg);
+        flex: none;
+      }
+
+      .tab-ring {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        border: 1.6px solid var(--cyan);
+        flex: none;
+      }
+
+      .method-desc {
+        margin: 2px 2px 4px;
+        padding: 0 4px;
+        font-size: 11.5px;
+        line-height: 1.45;
+        color: var(--ink-muted);
+      }
+
+      .opt-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 7px 8px;
+        border-radius: 8px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--ink);
+        transition: background 140ms ease;
+
+        &:hover {
+          background: var(--surface-2);
+        }
+      }
+
+      .opt-switch {
+        width: 32px;
+        height: 18px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        border: 1px solid var(--border-strong);
+        position: relative;
+        transition: background 160ms ease, border-color 160ms ease;
+        flex: none;
+
+        &::after {
+          content: "";
+          position: absolute;
+          top: 2px;
+          left: 2px;
+          width: 12px;
+          height: 12px;
+          border-radius: 50%;
+          background: var(--ink-muted);
+          transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), background 160ms ease;
+        }
+      }
+
+      .opt-row[aria-pressed="true"] .opt-switch {
+        background: var(--ink);
+        border-color: var(--ink);
+
+        &::after {
+          transform: translateX(14px);
+          background: var(--ink-inv);
+        }
+      }
+
+      .opt-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 2px 4px;
+      }
+
+      .opt-reset {
+        padding: 8px 8px;
+        border-radius: 10px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--crimson);
+        text-align: left;
+
+        &:hover {
+          background: color-mix(in oklch, var(--crimson) 10%, transparent);
+        }
+      }
+    }
+
+    @layer sheet {
+      /* Compact Floating Bottom Dock & Timeline Slider */
+      .dock-wrap {
+        position: fixed;
+        left: max(10px, env(safe-area-inset-left));
+        right: max(10px, env(safe-area-inset-right));
+        bottom: max(10px, env(safe-area-inset-bottom));
+        z-index: 510;
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .dock {
+        pointer-events: auto;
+        width: 100%;
+        max-width: 432px;
+        border-radius: 14px;
+        background: var(--glass);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100dvh - 78px);
+        transition: background 180ms ease, border-color 180ms ease;
+      }
+
+      .sheet-handle-btn {
+        width: 100%;
+        padding: 7px 0 3px;
+        display: grid;
+        place-items: center;
+
+        & span {
+          width: 30px;
+          height: 3px;
+          border-radius: 99px;
+          background: var(--border-strong);
+        }
+      }
+
+      /* History Timeline Slider Control */
+      .timeline-box {
+        margin: 2px 10px 0;
+        padding: 8px 24px 7px;
+        border-radius: 10px;
+        background: var(--surface-2);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .timeline-track-area {
+        position: relative;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .timeline-slider-wrap {
+        position: relative;
+        width: 100%;
+        height: 18px;
+        display: flex;
+        align-items: center;
+      }
+
+      .timeline-range {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        margin: 0;
+        height: 3px;
+        border-radius: 99px;
+        background: var(--border-strong);
+        outline: none;
+        cursor: pointer;
+
+        &::-webkit-slider-thumb {
+          -webkit-appearance: none;
+          appearance: none;
+          width: 15px;
+          height: 15px;
+          border-radius: 50%;
+          background: var(--ink);
+          border: 2px solid var(--surface-active);
+          box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+          cursor: pointer;
+          transition: transform 120ms ease;
+        }
+
+        &::-moz-range-thumb {
+          width: 15px;
+          height: 15px;
+          border-radius: 50%;
+          background: var(--ink);
+          border: 2px solid var(--surface-active);
+          box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+          cursor: pointer;
+        }
+
+        &:active::-webkit-slider-thumb {
+          transform: scale(1.12);
+        }
+      }
+
+      .timeline-ticks {
+        position: relative;
+        width: 100%;
+        height: 30px;
+      }
+
+      .tick-btn {
+        position: absolute;
+        top: 0;
+        left: calc(7.5px + (var(--pos) / var(--steps, 1)) * (100% - 15px));
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1px;
+        padding: 0 2px;
+        color: var(--ink-faint);
+        white-space: nowrap;
+        transition: color 140ms ease;
+
+        &::before {
+          content: "";
+          width: 1.5px;
+          height: 4px;
+          border-radius: 1px;
+          background: var(--border-strong);
+          margin-bottom: 2px;
+          transition: background 140ms ease, height 140ms ease;
+        }
+
+        &[data-active="true"] {
+          color: var(--ink);
+
+          &::before {
+            background: var(--ink);
+            height: 5px;
+          }
+
+          & .tick-day {
+            font-weight: 600;
+          }
+
+          & .tick-yr {
+            opacity: 0.85;
+          }
+        }
+      }
+
+      .tick-day {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 500;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tick-yr {
+        font-family: var(--font-mono);
+        font-size: 9px;
+        line-height: 1.1;
+        opacity: 0.72;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Compressed Summary Bar (Always Visible) */
+      .summary-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 12px 10px;
+      }
+
+      .summary-info {
+        min-width: 0;
+        flex: 1;
+        cursor: pointer;
+      }
+
+      .summary-primary {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .event-chip {
+        font-size: 10.5px;
+        font-weight: 500;
+        padding: 1px 6px;
+        border-radius: 5px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--ink-muted);
+        flex: none;
+      }
+
+      .summary-sub {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-muted);
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .summary-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex: none;
+      }
+
+      .pill-action {
+        height: 30px;
+        padding: 0 9px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 12px;
+        font-weight: 500;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--ink);
+        transition: background 140ms ease, border-color 140ms ease;
+
+        &:hover {
+          background: var(--surface-active);
+          border-color: var(--border-strong);
+        }
+
+        & svg {
+          width: 13px;
+          height: 13px;
+        }
+      }
+
+      .expand-chevron {
+        transition: transform 200ms ease;
+      }
+
+      .dock[data-expanded="true"] .expand-chevron {
+        transform: rotate(180deg);
+      }
+
+      /* Expandable Sheet Body */
+      .sheet-body {
+        display: none;
+        border-top: 1px solid var(--border);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        max-height: 50dvh;
+        padding: 10px 12px 12px;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .dock[data-expanded="true"] .sheet-body {
+        display: flex;
+      }
+
+      .move-banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 8px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        font-size: 12px;
+
+        & strong {
+          font-weight: 600;
+        }
+
+        & .shift-val {
+          font-family: var(--font-mono);
+          font-size: 11px;
+          font-weight: 600;
+          color: var(--active-accent, var(--gold));
+          white-space: nowrap;
+        }
+      }
+
+      .stats-strip {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1fr);
+        gap: 6px;
+        padding: 8px 10px;
+        border-radius: 9px;
+        background: var(--surface-2);
+      }
+
+      .stat-cell {
+        min-width: 0;
+
+        & .k {
+          font-size: 10px;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          color: var(--ink-faint);
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        & .v {
+          font-family: var(--font-mono);
+          font-size: 12.5px;
+          font-weight: 600;
+          font-variant-numeric: tabular-nums;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+
+      .coords-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 10px;
+        border-radius: 10px;
+        background: var(--surface-2);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-muted);
+      }
+
+      .list-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--ink-faint);
+        padding: 0 2px;
+      }
+
+      .members-list {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .member-row {
+        display: grid;
+        grid-template-columns: 22px 1fr auto;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 8px;
+        border-radius: 10px;
+        transition: background 130ms ease, opacity 150ms ease;
+
+        &:hover {
+          background: var(--surface-2);
+        }
+
+        &[data-enabled="false"] {
+          opacity: 0.42;
+        }
+
+        &[data-selected="true"] {
+          background: var(--surface-2);
+        }
+      }
+
+      .member-check {
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        border-radius: 5px;
+        border: 1.5px solid var(--border-strong);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+
+        &:checked {
+          background: var(--ink);
+          border-color: var(--ink);
+        }
+
+        &:checked::after {
+          content: "";
+          width: 8px;
+          height: 4.5px;
+          border-left: 1.8px solid var(--ink-inv);
+          border-bottom: 1.8px solid var(--ink-inv);
+          transform: rotate(-45deg) translate(0.5px, -0.5px);
+        }
+      }
+
+      .member-main {
+        min-width: 0;
+        cursor: pointer;
+      }
+
+      .member-name-line {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .member-name {
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .member-area {
+        font-size: 11.5px;
+        color: var(--ink-faint);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .tag-pill {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        padding: 1px 5px;
+        border-radius: 4px;
+        flex: none;
+      }
+
+      .bar-track {
+        margin-top: 3px;
+        height: 3px;
+        border-radius: 99px;
+        background: var(--surface-2);
+        overflow: hidden;
+      }
+
+      .bar-fill {
+        height: 100%;
+        border-radius: 99px;
+        background: var(--active-accent, var(--gold));
+      }
+
+      .member-km {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-muted);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .toast {
+        position: fixed;
+        top: calc(max(12px, env(safe-area-inset-top)) + 54px);
+        left: 50%;
+        transform: translateX(-50%) translateY(-6px);
+        z-index: 900;
+        padding: 7px 13px;
+        border-radius: 999px;
+        background: var(--glass-strong);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        font-size: 12px;
+        font-weight: 600;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 160ms ease, transform 160ms ease;
+
+        &[data-open="true"] {
+          opacity: 1;
+          transform: translateX(-50%) translateY(0);
+        }
+      }
+    }
+
+    @layer map {
+      .leaflet-tile-pane {
+        transition: filter 220ms ease;
+      }
+
+      html[data-theme="dark"] .leaflet-tile-pane {
+        filter: brightness(0.92) contrast(1.06);
+      }
+
+      .leaflet-container {
+        font-family: var(--font-sans);
+        background: var(--bg);
+      }
+
+      .leaflet-control-attribution {
+        background: var(--glass) !important;
+        color: var(--ink-faint) !important;
+        font-size: 10px !important;
+        backdrop-filter: blur(6px);
+        border-radius: 4px 0 0 0;
+
+        & a {
+          color: var(--ink-muted) !important;
+        }
+      }
+
+      /* Pins */
+      .pin-member {
+        position: relative;
+        width: 14px;
+        height: 14px;
+      }
+
+      .pin-member-dot {
+        width: 10px;
+        height: 10px;
+        margin: 2px;
+        border-radius: 50%;
+        background: var(--pin-fill);
+        border: 2px solid var(--pin-stroke);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+        transition: transform 150ms ease, background 150ms ease;
+      }
+
+      .pin-member[data-mover="true"] .pin-member-dot {
+        background: var(--active-accent, var(--gold));
+        transform: scale(1.22);
+      }
+
+      .pin-member[data-selected="true"] .pin-member-dot {
+        transform: scale(1.3);
+        background: var(--crimson);
+        box-shadow: 0 0 0 2px var(--pin-stroke), 0 2px 8px rgba(0, 0, 0, 0.35);
+      }
+
+      .pin-member[data-enabled="false"] .pin-member-dot {
+        background: transparent;
+        border-style: dashed;
+        box-shadow: none;
+        opacity: 0.5;
+      }
+
+      .pin-ghost {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        border: 1.8px dashed var(--ink-muted);
+        background: var(--pin-label-bg);
+        opacity: 0.85;
+      }
+
+      .pin-trail-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--center-badge-bg);
+        border: 2px solid var(--c-col);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+        cursor: pointer;
+        transition: transform 140ms ease;
+
+        &:hover {
+          transform: scale(1.28);
+        }
+
+        &[data-future="true"] {
+          opacity: 0.45;
+          border-style: dashed;
+        }
+      }
+
+      .pin-label {
+        position: absolute;
+        padding: 1.5px 6px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+        pointer-events: none;
+        background: var(--pin-label-bg);
+        color: var(--pin-label-ink);
+        border: 1px solid var(--pin-label-border);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+      }
+
+      body[data-labels="false"] .pin-label {
+        opacity: 0;
+      }
+
+      .pin-label[data-pos="top"]    { left: 50%; bottom: calc(100% + 5px); transform: translateX(-50%); }
+      .pin-label[data-pos="bottom"] { left: 50%; top: calc(100% + 5px); transform: translateX(-50%); }
+      .pin-label[data-pos="left"]   { right: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
+      .pin-label[data-pos="right"]  { left: calc(100% + 6px); top: 50%; transform: translateY(-50%); }
+
+      .pin-member[data-enabled="false"] .pin-label {
+        opacity: 0.45;
+      }
+
+      /* Center Markers (Crisp Static Cartographic Reticle — No Gimmicky Pulse) */
+      .pin-center {
+        position: relative;
+        width: 28px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+      }
+
+      .pin-pulse {
+        position: absolute;
+        inset: -3px;
+        border-radius: 50%;
+        border: 1.5px solid var(--c-col);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .pin-center[data-active="true"] .pin-pulse {
+        opacity: 0.38;
+      }
+
+      .pin-center-badge {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--center-badge-bg);
+        border: 2px solid var(--c-col);
+        color: var(--c-col);
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.22);
+        opacity: 0.7;
+        transition: transform 150ms ease, opacity 150ms ease;
+
+        & svg {
+          width: 11px;
+          height: 11px;
+          display: block;
+        }
+      }
+
+      .pin-center[data-active="true"] .pin-center-badge {
+        width: 24px;
+        height: 24px;
+        opacity: 1;
+        background: var(--c-col);
+        color: #ffffff;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+      }
+
+      .pin-center .pin-label {
+        border-color: color-mix(in oklch, var(--c-col) 40%, var(--pin-label-border));
+        color: var(--c-col);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      .pin-center[data-active="false"] .pin-label {
+        display: none;
+      }
+
+      .fallback-svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        background: var(--bg);
+      }
+    }
+  </style>
+</head>
+<body data-labels="true">
+  <!-- Full-Viewport OpenStreetMap -->
+  <main id="map" aria-label="Full-page OpenStreetMap of Motherland locations and history"></main>
+
+  <!-- Floating Top Bar (Minimal) -->
+  <header class="top-bar">
+    <button class="brand-pill" id="brand-pill" type="button" aria-label="Toggle Motherland details">
+      <span class="logo-badge" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <defs>
+            <mask id="hs-cutout">
+              <rect width="32" height="32" fill="#fff" />
+              <line x1="12.3" y1="11.9" x2="25.2" y2="24.8" stroke="#000" stroke-width="5.1" stroke-linecap="round" />
+            </mask>
+          </defs>
+          <g mask="url(#hs-cutout)">
+            <path d="M12.88 4.61 A10.6 10.6 0 1 1 8.44 22.43 A9.57 9.57 0 1 0 12.88 4.61 Z" fill="currentColor" />
+            <line x1="10.0" y1="21.9" x2="5.6" y2="26.3" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          </g>
+          <line x1="12.3" y1="11.9" x2="25.2" y2="24.8" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" />
+          <polygon points="8.34,13.03 11.17,15.86 15.41,11.62 15.34,8.86 13.22,8.15" fill="currentColor" />
+        </svg>
+      </span>
+      <span class="brand-title">Motherland</span>
+      <span class="brand-count" id="brand-count">—</span>
+    </button>
+
+    <div class="top-actions">
+      <!-- Light / Dark Theme Toggle (Whole Page + Map) -->
+      <button class="fab-btn" id="btn-theme" type="button" aria-label="Switch light and dark mode" title="Toggle light/dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      </button>
+
+      <!-- Fit Bounds -->
+      <button class="fab-btn" id="btn-fit" type="button" aria-label="Fit all locations" title="Fit all locations">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" />
+          <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+        </svg>
+      </button>
+
+      <!-- Settings / Options Popover Trigger -->
+      <button class="fab-btn" id="btn-options" type="button" aria-label="Settings and map options" aria-expanded="false" aria-controls="options-popover" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+          <circle cx="9" cy="7" r="2" fill="currentColor" />
+          <circle cx="15" cy="12" r="2" fill="currentColor" />
+          <circle cx="10" cy="17" r="2" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Settings Popover (Calculation Method + Map Toggles) -->
+  <div class="options-popover" id="options-popover" role="menu" hidden>
+    <div class="opt-label">Calculation Method</div>
+    <div class="method-tabs" role="radiogroup" aria-label="Calculation method">
+      <button class="method-tab" data-center="centroid" role="radio" aria-checked="false" type="button">
+        <span class="tab-dot" style="background: var(--crimson);"></span>
+        Centroid
+      </button>
+      <button class="method-tab" data-center="median" role="radio" aria-checked="true" type="button">
+        <span class="tab-diamond" style="background: var(--gold);"></span>
+        Median
+      </button>
+      <button class="method-tab" data-center="minimax" role="radio" aria-checked="false" type="button">
+        <span class="tab-ring"></span>
+        Minimax
+      </button>
+    </div>
+    <p class="method-desc" id="method-desc" aria-live="polite">Geometric median minimizing total travel distance across the group — resists outliers and anchors Motherland Capital.</p>
+
+    <div class="opt-divider"></div>
+
+    <button class="opt-row" id="opt-history" type="button" aria-pressed="true">
+      <span>History trail</span>
+      <span class="opt-switch" aria-hidden="true"></span>
+    </button>
+    <button class="opt-row" id="opt-spokes" type="button" aria-pressed="true">
+      <span>Distance spokes</span>
+      <span class="opt-switch" aria-hidden="true"></span>
+    </button>
+    <button class="opt-row" id="opt-circle" type="button" aria-pressed="true">
+      <span>Minimax circle</span>
+      <span class="opt-switch" aria-hidden="true"></span>
+    </button>
+    <button class="opt-row" id="opt-labels" type="button" aria-pressed="true">
+      <span>Pin labels</span>
+      <span class="opt-switch" aria-hidden="true"></span>
+    </button>
+    <button class="opt-row" id="opt-map-labels" type="button" aria-pressed="true">
+      <span>Map labels</span>
+      <span class="opt-switch" aria-hidden="true"></span>
+    </button>
+
+    <div class="opt-divider" id="opt-reset-div" hidden></div>
+    <button class="opt-reset" id="opt-reset" type="button" hidden>Reset all friends</button>
+
+    <div class="opt-divider" id="opt-logout-div" hidden></div>
+    <form method="post" action="/logout" id="opt-logout-form" hidden style="margin:0;">
+      <button class="opt-row" type="submit" style="width:100%; color:var(--ink-muted);">
+        <span>Lock map</span>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <!-- Compact Floating Bottom Dock with History Timeline Slider -->
+  <section class="dock-wrap" aria-label="Timeline and midpoint details">
+    <div class="dock" id="dock" data-expanded="false">
+      <button class="sheet-handle-btn" id="sheet-handle" type="button" aria-label="Expand or collapse details">
+        <span></span>
+      </button>
+
+      <!-- Timeline Slider (Evenly Spaced Real Move Dates) -->
+      <div class="timeline-box" id="timeline-box">
+        <div class="timeline-track-area">
+          <div class="timeline-slider-wrap">
+            <input
+              class="timeline-range"
+              id="timeline-range"
+              type="range"
+              min="0"
+              max="0"
+              step="1"
+              value="0"
+              aria-label="Scroll through Motherland history"
+            />
+          </div>
+          <div class="timeline-ticks" id="timeline-ticks"></div>
+        </div>
+      </div>
+
+      <!-- Always-Visible Compressed Summary Row -->
+      <div class="summary-bar">
+        <div class="summary-info" id="summary-info">
+          <div class="summary-primary">
+            <span id="summary-primary">Motherland Capital</span>
+            <span class="event-chip" id="event-chip"></span>
+          </div>
+          <div class="summary-sub" id="summary-sub">Loading locations…</div>
+        </div>
+        <div class="summary-actions">
+          <a class="pill-action" id="summary-maps" href="#" target="_blank" rel="noopener noreferrer" title="Open in Google Maps">
+            Maps ↗
+          </a>
+          <button class="pill-action" id="btn-expand" type="button" aria-expanded="false" aria-label="Show friends list">
+            <span id="expand-label">—</span>
+            <svg class="expand-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12.5 10 7.5 15 12.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Expandable Details & Friends List -->
+      <div class="sheet-body" id="sheet-body">
+        <div class="move-banner" id="move-banner"></div>
+
+        <div class="coords-row">
+          <span id="sheet-coords">—</span>
+          <button class="pill-action" id="btn-copy" type="button" style="height: 26px; padding: 0 9px; font-size: 11.5px;">Copy</button>
+        </div>
+
+        <div class="stats-strip" id="stats-strip"></div>
+
+        <div class="list-head">
+          <span>Friends · by <span id="sort-origin">Motherland Capital</span></span>
+          <span>Tap ✓ to toggle</span>
+        </div>
+        <div class="members-list" id="members-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" data-open="false"></div>
+
+  <script type="module">
+    // =========================================================================
+    // 1. Dataset & Chronological Move History (Loaded from authenticated /api/locations)
+    // =========================================================================
+    let BASE_MEMBERS = [];
+    let ERAS = [];
+
+    // Map/UI labels: "Median" in settings is "Motherland Capital" on the map
+    const CENTER_META = {
+      centroid: {
+        name: "Centroid",
+        mapLabel: "Centroid",
+        desc: "Geographic mean of all active coordinates on Earth's surface — balances positions equally, though distant outliers pull it.",
+        cssVar: "--crimson",
+        labelPos: "bottom",
+        glyph: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/></svg>`,
+      },
+      median: {
+        name: "Motherland Capital",
+        mapLabel: "Motherland Capital",
+        desc: "Geometric median minimizing total travel distance across the group — resists outliers and anchors Motherland Capital.",
+        cssVar: "--gold",
+        labelPos: "top",
+        glyph: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="10,2.5 17.5,10 10,17.5 2.5,10"/><circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/></svg>`,
+      },
+      minimax: {
+        name: "Minimax",
+        mapLabel: "Minimax",
+        desc: "Center of the smallest circle enclosing everyone — minimizes the longest commute for the farthest member.",
+        cssVar: "--cyan",
+        labelPos: "left",
+        glyph: `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7" stroke-dasharray="3.2 2.2"/><circle cx="10" cy="10" r="2.3" fill="currentColor" stroke="none"/></svg>`,
+      },
+    };
+
+    function membersAtEra(eraIdx) {
+      // Start from latest coordinates and rewind any moves occurring after eraIdx
+      const byId = new Map(BASE_MEMBERS.map((m) => [m.id, { ...m }]));
+      for (let i = ERAS.length - 1; i > eraIdx; i--) {
+        const era = ERAS[i];
+        if (era.moverId && era.from && byId.has(era.moverId)) {
+          const target = byId.get(era.moverId);
+          target.lat = era.from.lat;
+          target.lon = era.from.lon;
+        }
+      }
+      return [...byId.values()];
+    }
+
+    // =========================================================================
+    // 2. Exact Geodesic Math
+    // =========================================================================
+    const EARTH_R = 6371.0088;
+    const RAD = Math.PI / 180;
+    const DEG = 180 / Math.PI;
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const p1 = lat1 * RAD, p2 = lat2 * RAD;
+      const dp = (lat2 - lat1) * RAD, dl = (lon2 - lon1) * RAD;
+      const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+      return 2 * EARTH_R * Math.asin(Math.min(1, Math.sqrt(a)));
+    }
+
+    function computeCentroid(pts) {
+      if (pts.length === 1) return { lat: pts[0].lat, lon: pts[0].lon };
+      let x = 0, y = 0, z = 0;
+      for (const p of pts) {
+        const rl = p.lat * RAD, rlo = p.lon * RAD;
+        x += Math.cos(rl) * Math.cos(rlo);
+        y += Math.cos(rl) * Math.sin(rlo);
+        z += Math.sin(rl);
+      }
+      return { lat: Math.atan2(z / pts.length, Math.hypot(x / pts.length, y / pts.length)) * DEG, lon: Math.atan2(y / pts.length, x / pts.length) * DEG };
+    }
+
+    function makeTangent(origin) {
+      const kmLat = (Math.PI * EARTH_R) / 180;
+      const kmLon = kmLat * Math.cos(origin.lat * RAD);
+      return {
+        toXY: (lat, lon) => [(lon - origin.lon) * kmLon, (lat - origin.lat) * kmLat],
+        toLL: (x, y) => ({ lat: origin.lat + y / kmLat, lon: origin.lon + x / kmLon }),
+      };
+    }
+
+    function refine(lat0, lon0, fn, initStep) {
+      let bestLat = lat0, bestLon = lon0, bestVal = fn(lat0, lon0), step = initStep;
+      const dirs = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+      for (let it = 0; it < 36; it++) {
+        let improved = true, guard = 0;
+        while (improved && guard++ < 64) {
+          improved = false;
+          for (const [dy, dx] of dirs) {
+            const v = fn(bestLat + dy * step, bestLon + dx * step);
+            if (v < bestVal - 1e-12) { bestVal = v; bestLat += dy * step; bestLon += dx * step; improved = true; }
+          }
+        }
+        step *= 0.5;
+      }
+      return { lat: bestLat, lon: bestLon, value: bestVal };
+    }
+
+    function computeGeometricMedian(pts, centroid) {
+      if (pts.length <= 2) return { ...centroid };
+      const proj = makeTangent(centroid);
+      const xy = pts.map((p) => proj.toXY(p.lat, p.lon));
+      let gx = 0, gy = 0;
+      for (let i = 0; i < 4000; i++) {
+        let numX = 0, numY = 0, den = 0, cIdx = -1;
+        for (let k = 0; k < xy.length; k++) {
+          const d = Math.hypot(gx - xy[k][0], gy - xy[k][1]);
+          if (d < 1e-9) { cIdx = k; continue; }
+          const w = 1 / d;
+          numX += xy[k][0] * w; numY += xy[k][1] * w; den += w;
+        }
+        if (cIdx !== -1) {
+          let rx = 0, ry = 0;
+          for (let k = 0; k < xy.length; k++) {
+            if (k === cIdx) continue;
+            const d = Math.hypot(xy[cIdx][0] - xy[k][0], xy[cIdx][1] - xy[k][1]);
+            rx += (xy[k][0] - xy[cIdx][0]) / d;
+            ry += (xy[k][1] - xy[cIdx][1]) / d;
+          }
+          if (Math.hypot(rx, ry) <= 1) break;
+        }
+        if (den === 0) break;
+        const nx = numX / den, ny = numY / den;
+        if (Math.hypot(nx - gx, ny - gy) < 1e-11) { gx = nx; gy = ny; break; }
+        gx = nx; gy = ny;
+      }
+      const seed = proj.toLL(gx, gy);
+      const res = refine(seed.lat, seed.lon, (lat, lon) => pts.reduce((s, p) => s + haversineKm(lat, lon, p.lat, p.lon), 0), 1e-4);
+      return { lat: res.lat, lon: res.lon };
+    }
+
+    function computeMinimaxCenter(pts, centroid) {
+      if (pts.length === 1) return { lat: pts[0].lat, lon: pts[0].lon, radiusKm: 0, boundaryIds: [pts[0].id] };
+      if (pts.length === 2) {
+        return { lat: centroid.lat, lon: centroid.lon, radiusKm: haversineKm(centroid.lat, centroid.lon, pts[0].lat, pts[0].lon), boundaryIds: pts.map((p) => p.id) };
+      }
+      const proj = makeTangent(centroid);
+      const xy = pts.map((p) => proj.toXY(p.lat, p.lon));
+      const n = xy.length;
+      const c2 = (a, b) => [(a[0]+b[0])/2, (a[1]+b[1])/2, Math.hypot(a[0]-b[0], a[1]-b[1])/2];
+      const c3 = (a, b, c) => {
+        const [ax, ay] = a, [bx, by] = b, [cx, cy] = c;
+        const d = 2 * (ax*(by-cy) + bx*(cy-ay) + cx*(ay-by));
+        if (Math.abs(d) < 1e-12) return null;
+        const a2 = ax*ax+ay*ay, b2 = bx*bx+by*by, c2v = cx*cx+cy*cy;
+        const ux = (a2*(by-cy) + b2*(cy-ay) + c2v*(ay-by)) / d;
+        const uy = (a2*(cx-bx) + b2*(ax-cx) + c2v*(bx-ax)) / d;
+        return [ux, uy, Math.hypot(ux-ax, uy-ay)];
+      };
+      const ok = (c) => xy.every((p) => Math.hypot(p[0]-c[0], p[1]-c[1]) <= c[2] + 1e-8);
+      let best = [0, 0, Infinity];
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          const c = c2(xy[i], xy[j]);
+          if (c[2] < best[2] && ok(c)) best = c;
+        }
+      }
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          for (let k = j + 1; k < n; k++) {
+            const c = c3(xy[i], xy[j], xy[k]);
+            if (c && c[2] < best[2] && ok(c)) best = c;
+          }
+        }
+      }
+      const seed = proj.toLL(best[0], best[1]);
+      const res = refine(seed.lat, seed.lon, (lat, lon) => Math.max(...pts.map((p) => haversineKm(lat, lon, p.lat, p.lon))), 1e-3);
+      const boundaryIds = pts.filter((p) => Math.abs(haversineKm(res.lat, res.lon, p.lat, p.lon) - res.value) < 0.03).map((p) => p.id);
+      return { lat: res.lat, lon: res.lon, radiusKm: res.value, boundaryIds };
+    }
+
+    function computeStats(center, pts) {
+      const dists = pts.map((p) => ({ id: p.id, name: p.name, km: haversineKm(center.lat, center.lon, p.lat, p.lon) }));
+      const total = dists.reduce((s, d) => s + d.km, 0);
+      const avg = total / dists.length;
+      const maxItem = dists.reduce((a, b) => (b.km > a.km ? b : a), dists[0]);
+      return { total, avg, maxItem };
+    }
+
+    // =========================================================================
+    // 3. State & Theme Engine
+    // =========================================================================
+    const savedTheme = (() => {
+      try { return localStorage.getItem("motherland-theme"); } catch { return null; }
+    })();
+
+    const state = {
+      theme: savedTheme === "dark" ? "dark" : "light",
+      enabledIds: new Set(),
+      activeCenter: "median", // Default: Median -> "Motherland Capital" on map
+      eraIndex: 0,
+      inspectedMemberId: null,
+      expanded: false,
+      optionsOpen: false,
+      showHistory: true,
+      showSpokes: true,
+      showCircle: true,
+      showLabels: true,
+      showMapLabels: true,
+      eraSnapshots: [], // Computed across all eras for active member subset
+    };
+
+    const fmtCoords = (lat, lon) => `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+    const fmtKm = (km) => `${km.toFixed(2)} km`;
+    const gmapsUrl = (lat, lon) => `https://www.google.com/maps?q=${lat.toFixed(6)},${lon.toFixed(6)}`;
+    const cssColor = (varName) => getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+
+    const dockEl = document.getElementById("dock");
+    const brandCountEl = document.getElementById("brand-count");
+    const expandLabelEl = document.getElementById("expand-label");
+    const btnExpandEl = document.getElementById("btn-expand");
+    const btnOptionsEl = document.getElementById("btn-options");
+    const popoverEl = document.getElementById("options-popover");
+    const methodDescEl = document.getElementById("method-desc");
+    const timelineBoxEl = document.getElementById("timeline-box");
+    const timelineRangeEl = document.getElementById("timeline-range");
+    const timelineTicksEl = document.getElementById("timeline-ticks");
+    const summaryPrimaryEl = document.getElementById("summary-primary");
+    const eventChipEl = document.getElementById("event-chip");
+    const summarySubEl = document.getElementById("summary-sub");
+    const summaryMapsEl = document.getElementById("summary-maps");
+    const moveBannerEl = document.getElementById("move-banner");
+    const sheetCoordsEl = document.getElementById("sheet-coords");
+    const statsStripEl = document.getElementById("stats-strip");
+    const sortOriginEl = document.getElementById("sort-origin");
+    const membersListEl = document.getElementById("members-list");
+    const optResetEl = document.getElementById("opt-reset");
+    const optResetDivEl = document.getElementById("opt-reset-div");
+    const toastEl = document.getElementById("toast");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.dataset.open = "true";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.dataset.open = "false"; }, 1800);
+    }
+
+    async function copyText(text, label) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`Copied ${label}`);
+      } catch {
+        showToast(text);
+      }
+    }
+
+    function currentSnap() {
+      return state.eraSnapshots[state.eraIndex];
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.dataset.theme = theme;
+      document.getElementById("meta-theme-color").setAttribute("content", theme === "dark" ? "#0b0b0d" : "#f5f5f3");
+      try { localStorage.setItem("motherland-theme", theme); } catch {}
+      syncBaseLayers();
+      if (state.eraSnapshots.length) renderMapLayers();
+    }
+
+    // =========================================================================
+    // 4. Full-Bleed Leaflet Minimal Basemap Engine
+    // =========================================================================
+    const hasLeaflet = typeof window.L !== "undefined";
+    let map = null;
+    let layers = null;
+    let baseLayers = null;
+    const memberMarkers = new Map();
+
+    function syncBaseLayers() {
+      if (!map || !baseLayers) return;
+      const isDark = state.theme === "dark";
+      const wantBase = isDark ? baseLayers.darkBase : baseLayers.lightBase;
+      const wantRef = isDark ? baseLayers.darkRef : baseLayers.lightRef;
+
+      for (const lyr of [baseLayers.lightBase, baseLayers.darkBase]) {
+        if (lyr === wantBase) {
+          if (!map.hasLayer(lyr)) lyr.addTo(map);
+        } else if (map.hasLayer(lyr)) {
+          map.removeLayer(lyr);
+        }
+      }
+
+      for (const lyr of [baseLayers.lightRef, baseLayers.darkRef]) {
+        if (state.showMapLabels && lyr === wantRef) {
+          if (!map.hasLayer(lyr)) lyr.addTo(map);
+        } else if (map.hasLayer(lyr)) {
+          map.removeLayer(lyr);
+        }
+      }
+    }
+
+    function initMap() {
+      if (!hasLeaflet) return;
+      map = L.map("map", {
+        center: [0, 0],
+        zoom: 2,
+        zoomControl: false,
+      });
+
+      const baseAttr = 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
+      baseLayers = {
+        lightBase: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+          attribution: baseAttr,
+          maxNativeZoom: 16,
+          maxZoom: 18,
+          referrerPolicy: "strict-origin-when-cross-origin",
+        }),
+        lightRef: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+          maxNativeZoom: 16,
+          maxZoom: 18,
+          opacity: 0.65,
+          pane: "tilePane",
+          zIndex: 2,
+          referrerPolicy: "strict-origin-when-cross-origin",
+        }),
+        darkBase: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+          attribution: baseAttr,
+          maxNativeZoom: 16,
+          maxZoom: 18,
+          referrerPolicy: "strict-origin-when-cross-origin",
+        }),
+        darkRef: L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+          maxNativeZoom: 16,
+          maxZoom: 18,
+          opacity: 0.6,
+          pane: "tilePane",
+          zIndex: 2,
+          referrerPolicy: "strict-origin-when-cross-origin",
+        }),
+      };
+      syncBaseLayers();
+
+      layers = {
+        circle: L.layerGroup().addTo(map),
+        spokes: L.layerGroup().addTo(map),
+        history: L.layerGroup().addTo(map),
+        members: L.layerGroup().addTo(map),
+        centers: L.layerGroup().addTo(map),
+      };
+
+      map.on("click", () => {
+        setOptionsOpen(false);
+        if (state.expanded) setExpanded(false);
+        if (state.inspectedMemberId) {
+          state.inspectedMemberId = null;
+          renderDock();
+          syncMemberPins();
+        }
+      });
+    }
+
+    function fitAllBounds(animate = true) {
+      if (!map || !state.eraSnapshots.length) return;
+      const snap = currentSnap();
+      const activePts = snap.members.filter((m) => state.enabledIds.has(m.id));
+      const pts = activePts.length ? activePts : snap.members;
+      const bounds = L.latLngBounds(pts.map((p) => [p.lat, p.lon]));
+      for (const s of state.eraSnapshots) {
+        const c = s.centers[state.activeCenter];
+        bounds.extend([c.lat, c.lon]);
+      }
+      map.fitBounds(bounds, {
+        paddingTopLeft: [28, 74],
+        paddingBottomRight: [28, state.expanded ? 340 : 178],
+        maxZoom: 14,
+        animate,
+      });
+    }
+
+    function syncMemberPins() {
+      for (const [id, marker] of memberMarkers) {
+        const selected = state.inspectedMemberId === id;
+        const enabled = state.enabledIds.has(id);
+        marker.getElement()?.querySelector(".pin-member")?.setAttribute("data-selected", String(selected));
+        marker.setZIndexOffset(selected ? 600 : enabled ? 200 : 50);
+      }
+    }
+
+    function renderMapLayers() {
+      if (!state.eraSnapshots.length) return;
+      if (!hasLeaflet) {
+        renderOfflineFallback();
+        return;
+      }
+
+      layers.circle.clearLayers();
+      layers.spokes.clearLayers();
+      layers.history.clearLayers();
+      layers.members.clearLayers();
+      layers.centers.clearLayers();
+      memberMarkers.clear();
+
+      const snap = currentSnap();
+      const era = ERAS[state.eraIndex];
+      const activePts = snap.members.filter((m) => state.enabledIds.has(m.id));
+      const focusCenter = snap.centers[state.activeCenter];
+      const focusColor = cssColor(CENTER_META[state.activeCenter].cssVar);
+      const cyanColor = cssColor("--cyan");
+      const mm = snap.centers.minimax;
+
+      // 1. Minimax enclosing circle
+      if (state.showCircle && mm.radiusKm > 0) {
+        const isMm = state.activeCenter === "minimax";
+        L.circle([mm.lat, mm.lon], {
+          radius: mm.radiusKm * 1000,
+          color: cyanColor,
+          weight: isMm ? 2.2 : 1.3,
+          opacity: isMm ? 0.9 : 0.4,
+          dashArray: "6 6",
+          fillColor: cyanColor,
+          fillOpacity: isMm ? 0.09 : 0.025,
+          interactive: false,
+        }).addTo(layers.circle);
+      }
+
+      // 2. Spokes from active members to active center
+      if (state.showSpokes) {
+        for (const m of activePts) {
+          const isEdge = state.activeCenter === "minimax" && mm.boundaryIds.includes(m.id);
+          L.polyline([[m.lat, m.lon], [focusCenter.lat, focusCenter.lon]], {
+            color: focusColor,
+            weight: isEdge ? 1.8 : 1.1,
+            opacity: isEdge ? 0.82 : 0.34,
+            dashArray: isEdge ? null : "3 5",
+            interactive: false,
+          }).addTo(layers.spokes);
+        }
+      }
+
+      // 3. Historical Center-Shift Trail & Active Mover Relocation Line
+      if (state.showHistory) {
+        const trailCoords = state.eraSnapshots.map((s) => {
+          const c = s.centers[state.activeCenter];
+          return [c.lat, c.lon];
+        });
+
+        // Completed portion of the center trajectory (Origin -> current era)
+        if (state.eraIndex > 0) {
+          L.polyline(trailCoords.slice(0, state.eraIndex + 1), {
+            color: focusColor,
+            weight: 2.6,
+            opacity: 0.88,
+            lineCap: "round",
+            lineJoin: "round",
+            interactive: false,
+          }).addTo(layers.history);
+        }
+
+        // Remaining future trajectory
+        if (state.eraIndex < ERAS.length - 1) {
+          L.polyline(trailCoords.slice(state.eraIndex), {
+            color: focusColor,
+            weight: 1.8,
+            opacity: 0.34,
+            dashArray: "3 5",
+            interactive: false,
+          }).addTo(layers.history);
+        }
+
+        // Clickable milestone dots along the historical path
+        for (let i = 0; i < ERAS.length; i++) {
+          if (i === state.eraIndex) continue;
+          const [lat, lon] = trailCoords[i];
+          const isFuture = i > state.eraIndex;
+          const dotIcon = L.divIcon({
+            className: "",
+            iconSize: [10, 10],
+            iconAnchor: [5, 5],
+            html: `<div class="pin-trail-dot" data-future="${isFuture}" style="--c-col:${focusColor}" title="${ERAS[i].dateLabel}: ${ERAS[i].event}"></div>`,
+          });
+          const dot = L.marker([lat, lon], { icon: dotIcon, zIndexOffset: 760 });
+          dot.on("click", (e) => {
+            L.DomEvent.stopPropagation(e);
+            setEra(i);
+          });
+          dot.addTo(layers.history);
+        }
+
+        // Relocation arc for the friend who moved in this era
+        if (era.moverId && era.from) {
+          const mover = snap.members.find((m) => m.id === era.moverId);
+          if (mover && state.enabledIds.has(mover.id)) {
+            L.polyline([[era.from.lat, era.from.lon], [mover.lat, mover.lon]], {
+              color: focusColor,
+              weight: 1.6,
+              opacity: 0.65,
+              dashArray: "5 4",
+              interactive: false,
+            }).addTo(layers.history);
+
+            const ghostIcon = L.divIcon({
+              className: "",
+              iconSize: [10, 10],
+              iconAnchor: [5, 5],
+              html: `<div class="pin-ghost" title="${mover.name}'s previous location"></div>`,
+            });
+            L.marker([era.from.lat, era.from.lon], { icon: ghostIcon, interactive: false, zIndexOffset: 150 }).addTo(layers.history);
+          }
+        }
+      }
+
+      // 4. Member Pins (at current era coordinates)
+      for (const m of snap.members) {
+        const enabled = state.enabledIds.has(m.id);
+        const selected = state.inspectedMemberId === m.id;
+        const isMover = state.showHistory && era.moverId === m.id;
+        const icon = L.divIcon({
+          className: "",
+          iconSize: [14, 14],
+          iconAnchor: [7, 7],
+          html: `
+            <div class="pin-member" data-enabled="${enabled}" data-selected="${selected}" data-mover="${isMover}" style="--active-accent:${focusColor}">
+              <div class="pin-member-dot"></div>
+              <span class="pin-label" data-pos="${m.labelPos}">${m.name}</span>
+            </div>
+          `,
+        });
+        const marker = L.marker([m.lat, m.lon], {
+          icon,
+          zIndexOffset: selected ? 600 : isMover ? 450 : enabled ? 200 : 50,
+        });
+        marker.on("click", (e) => {
+          L.DomEvent.stopPropagation(e);
+          state.inspectedMemberId = m.id;
+          renderDock();
+          syncMemberPins();
+        });
+        marker.addTo(layers.members);
+        memberMarkers.set(m.id, marker);
+      }
+
+      // 5. Three Centers (Active Center Prominent + Secondary Methods Subtle)
+      for (const kind of ["minimax", "centroid", "median"]) {
+        const meta = CENTER_META[kind];
+        const data = snap.centers[kind];
+        const isActive = state.activeCenter === kind;
+        const col = cssColor(meta.cssVar);
+
+        const icon = L.divIcon({
+          className: "",
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+          html: `
+            <div class="pin-center" data-active="${isActive}" style="--c-col:${col}">
+              <span class="pin-pulse"></span>
+              <span class="pin-center-badge">${meta.glyph}</span>
+              <span class="pin-label" data-pos="${meta.labelPos}">${meta.mapLabel}</span>
+            </div>
+          `,
+        });
+
+        const marker = L.marker([data.lat, data.lon], {
+          icon,
+          zIndexOffset: isActive ? 950 : 680,
+        });
+        marker.on("click", (e) => {
+          L.DomEvent.stopPropagation(e);
+          setActiveCenter(kind);
+        });
+        marker.addTo(layers.centers);
+      }
+    }
+
+    function renderOfflineFallback() {
+      const container = document.getElementById("map");
+      const snap = currentSnap();
+      const all = [...snap.members, ...Object.values(snap.centers)];
+      const minLat = Math.min(...all.map((p) => p.lat)) - 0.02;
+      const maxLat = Math.max(...all.map((p) => p.lat)) + 0.02;
+      const minLon = Math.min(...all.map((p) => p.lon)) - 0.025;
+      const maxLon = Math.max(...all.map((p) => p.lon)) + 0.025;
+      const cosLat = Math.cos(((minLat + maxLat) / 2) * RAD);
+      const W = 800, H = 800, pad = 90;
+      const s = Math.min((W - pad * 2) / ((maxLon - minLon) * cosLat), (H - pad * 2) / (maxLat - minLat));
+      const px = (lon) => pad + (lon - minLon) * cosLat * s;
+      const py = (lat) => pad + (maxLat - lat) * s;
+      const fc = snap.centers[state.activeCenter];
+      const fcol = cssColor(CENTER_META[state.activeCenter].cssVar);
+
+      const trailPts = state.eraSnapshots.map((sn) => sn.centers[state.activeCenter]);
+      const trailPath = trailPts.map((p, i) => `${i === 0 ? "M" : "L"}${px(p.lon).toFixed(1)},${py(p.lat).toFixed(1)}`).join(" ");
+
+      container.innerHTML = `
+        <svg class="fallback-svg" viewBox="0 0 ${W} ${H}">
+          ${state.showHistory ? `<path d="${trailPath}" fill="none" stroke="${fcol}" stroke-width="3" opacity="0.8"/>` : ""}
+          ${state.showSpokes ? snap.members.filter((m) => state.enabledIds.has(m.id)).map((m) => `<line x1="${px(m.lon)}" y1="${py(m.lat)}" x2="${px(fc.lon)}" y2="${py(fc.lat)}" stroke="${fcol}" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5"/>`).join("") : ""}
+          ${snap.members.map((m) => `<g opacity="${state.enabledIds.has(m.id) ? 1 : 0.35}"><circle cx="${px(m.lon)}" cy="${py(m.lat)}" r="5.5" fill="var(--pin-fill)" stroke="var(--pin-stroke)" stroke-width="2"/><text x="${px(m.lon)}" y="${py(m.lat) - 10}" text-anchor="middle" fill="var(--ink)" font-size="12" font-weight="600">${m.name}</text></g>`).join("")}
+          <circle cx="${px(fc.lon)}" cy="${py(fc.lat)}" r="8.5" fill="${fcol}" stroke="var(--center-badge-bg)" stroke-width="2.5"/>
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 5. Timeline & Bottom Dock Rendering
+    // =========================================================================
+    function renderTimelineTicks() {
+      const steps = Math.max(1, ERAS.length - 1);
+      timelineBoxEl.hidden = ERAS.length <= 1;
+      timelineRangeEl.max = String(ERAS.length - 1);
+      timelineTicksEl.style.setProperty("--steps", String(steps));
+      timelineTicksEl.innerHTML = "";
+      for (const era of ERAS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tick-btn";
+        btn.style.setProperty("--pos", String(era.idx));
+        btn.dataset.active = String(era.idx === state.eraIndex);
+        btn.setAttribute("aria-label", `${era.fullDate}: ${era.event}`);
+        btn.innerHTML = `<span class="tick-day">${era.tickDay}</span><span class="tick-yr">${era.tickYr}</span>`;
+        btn.addEventListener("click", () => {
+          setEra(era.idx);
+        });
+        timelineTicksEl.appendChild(btn);
+      }
+    }
+
+    function renderDock() {
+      if (!state.eraSnapshots.length) return;
+      const snap = currentSnap();
+      const era = ERAS[state.eraIndex];
+      const activePts = snap.members.filter((m) => state.enabledIds.has(m.id));
+      const center = snap.centers[state.activeCenter];
+      const meta = CENTER_META[state.activeCenter];
+      const accentVar = `var(${meta.cssVar})`;
+
+      dockEl.style.setProperty("--active-accent", accentVar);
+      brandCountEl.textContent = String(activePts.length);
+      expandLabelEl.textContent = String(activePts.length);
+      optResetEl.textContent = `Reset all ${BASE_MEMBERS.length} friends`;
+      const filtered = activePts.length < BASE_MEMBERS.length;
+      optResetEl.hidden = !filtered;
+      optResetDivEl.hidden = !filtered;
+
+      // Update Settings calculation method radios & explanation
+      document.querySelectorAll(".method-tab").forEach((tab) => {
+        tab.setAttribute("aria-checked", String(tab.dataset.center === state.activeCenter));
+      });
+      methodDescEl.textContent = meta.desc;
+
+      // Timeline slider & ticks
+      timelineRangeEl.value = String(state.eraIndex);
+      renderTimelineTicks();
+
+      // Calculate center shift from previous era & net shift from origin
+      const prevCenter = state.eraIndex > 0
+        ? state.eraSnapshots[state.eraIndex - 1].centers[state.activeCenter]
+        : null;
+      const originCenter = state.eraSnapshots[0].centers[state.activeCenter];
+      const stepShiftKm = prevCenter ? haversineKm(prevCenter.lat, prevCenter.lon, center.lat, center.lon) : 0;
+      const netShiftKm = haversineKm(originCenter.lat, originCenter.lon, center.lat, center.lon);
+
+      // Summary Row
+      if (state.inspectedMemberId) {
+        const m = snap.members.find((x) => x.id === state.inspectedMemberId);
+        const dist = haversineKm(m.lat, m.lon, center.lat, center.lon);
+        summaryPrimaryEl.textContent = `${m.name} · ${fmtKm(dist)}`;
+        eventChipEl.textContent = era.fullDate;
+        summarySubEl.textContent = `${m.area} · ${fmtCoords(m.lat, m.lon)}`;
+        summaryMapsEl.href = gmapsUrl(m.lat, m.lon);
+        sheetCoordsEl.textContent = fmtCoords(m.lat, m.lon);
+        const dC = haversineKm(m.lat, m.lon, snap.centers.centroid.lat, snap.centers.centroid.lon);
+        const dM = haversineKm(m.lat, m.lon, snap.centers.median.lat, snap.centers.median.lon);
+        const dX = haversineKm(m.lat, m.lon, snap.centers.minimax.lat, snap.centers.minimax.lon);
+        statsStripEl.innerHTML = `
+          <div class="stat-cell"><div class="k">Centroid</div><div class="v">${fmtKm(dC)}</div></div>
+          <div class="stat-cell"><div class="k">Motherland Capital</div><div class="v">${fmtKm(dM)}</div></div>
+          <div class="stat-cell"><div class="k">Minimax</div><div class="v">${fmtKm(dX)}</div></div>
+        `;
+      } else {
+        summaryPrimaryEl.textContent = meta.mapLabel;
+        eventChipEl.textContent = era.event;
+        summarySubEl.textContent = state.eraIndex > 0
+          ? `Avg ${fmtKm(center.stats.avg)} · Shifted ${fmtKm(stepShiftKm)}`
+          : `Avg ${fmtKm(center.stats.avg)} · Max ${fmtKm(center.stats.maxItem.km)}`;
+        summaryMapsEl.href = gmapsUrl(center.lat, center.lon);
+        sheetCoordsEl.textContent = fmtCoords(center.lat, center.lon);
+        statsStripEl.innerHTML = `
+          <div class="stat-cell"><div class="k">Average</div><div class="v">${fmtKm(center.stats.avg)}</div></div>
+          <div class="stat-cell"><div class="k">Max (${center.stats.maxItem.name})</div><div class="v">${fmtKm(center.stats.maxItem.km)}</div></div>
+          <div class="stat-cell"><div class="k">Net Shift</div><div class="v">${fmtKm(netShiftKm)}</div></div>
+        `;
+      }
+
+      // Move Banner inside Expanded Sheet
+      if (era.moverId && era.from) {
+        const mover = snap.members.find((m) => m.id === era.moverId);
+        const moveKm = haversineKm(era.from.lat, era.from.lon, mover.lat, mover.lon);
+        moveBannerEl.innerHTML = `
+          <span><strong>${era.fullDate}:</strong> ${mover.name} moved ${fmtKm(moveKm)}</span>
+          <span class="shift-val">Δ ${fmtKm(stepShiftKm)}</span>
+        `;
+      } else {
+        const subtitle = era.subtitle || "Starting positions before recorded moves";
+        moveBannerEl.innerHTML = `
+          <span><strong>${era.fullDate}:</strong> ${subtitle}</span>
+          <span class="shift-val">Origin</span>
+        `;
+      }
+
+      // Friends List
+      sortOriginEl.textContent = meta.mapLabel;
+      const boundaryIds = state.activeCenter === "minimax" ? snap.centers.minimax.boundaryIds : [];
+
+      const rows = snap.members.map((m) => ({
+        member: m,
+        enabled: state.enabledIds.has(m.id),
+        km: haversineKm(m.lat, m.lon, center.lat, center.lon),
+      })).sort((a, b) => (a.enabled !== b.enabled ? (a.enabled ? -1 : 1) : a.km - b.km));
+
+      const maxKm = Math.max(0.1, ...rows.map((r) => r.km));
+      membersListEl.innerHTML = "";
+
+      for (const { member, enabled, km } of rows) {
+        const isEdge = enabled && boundaryIds.includes(member.id);
+        const isMover = era.moverId === member.id;
+        const row = document.createElement("div");
+        row.className = "member-row";
+        row.dataset.enabled = String(enabled);
+        row.dataset.selected = String(state.inspectedMemberId === member.id);
+
+        const moverBadge = isMover
+          ? `<span class="tag-pill" style="color:${accentVar}; background:color-mix(in oklch, ${accentVar} 15%, transparent);">Moved</span>`
+          : "";
+        const edgeBadge = isEdge
+          ? `<span class="tag-pill" style="color:var(--cyan); background:color-mix(in oklch, var(--cyan) 14%, transparent);">Edge</span>`
+          : "";
+
+        row.innerHTML = `
+          <input class="member-check" type="checkbox" ${enabled ? "checked" : ""} aria-label="Include ${member.name}" />
+          <div class="member-main">
+            <div class="member-name-line">
+              <span class="member-name">${member.name}</span>
+              ${moverBadge}${edgeBadge}
+              <span class="member-area">${member.area}</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, (km / maxKm) * 100).toFixed(1)}%"></div></div>
+          </div>
+          <span class="member-km">${fmtKm(km)}</span>
+        `;
+
+        row.querySelector(".member-check").addEventListener("change", () => toggleMember(member.id));
+        const pick = () => {
+          state.inspectedMemberId = member.id;
+          setExpanded(false);
+          renderDock();
+          syncMemberPins();
+          if (map) map.flyTo([member.lat, member.lon], Math.max(map.getZoom(), 14), { duration: 0.45 });
+        };
+        row.querySelector(".member-main").addEventListener("click", pick);
+        row.querySelector(".member-km").addEventListener("click", pick);
+        membersListEl.appendChild(row);
+      }
+    }
+
+    // =========================================================================
+    // 6. State Mutations & Timeline Playback
+    // =========================================================================
+    function recalculateAllEras() {
+      state.eraSnapshots = ERAS.map((era) => {
+        const members = membersAtEra(era.idx);
+        const activePts = members.filter((m) => state.enabledIds.has(m.id));
+        const centroid = computeCentroid(activePts);
+        const median = computeGeometricMedian(activePts, centroid);
+        const minimax = computeMinimaxCenter(activePts, centroid);
+        return {
+          eraIdx: era.idx,
+          members,
+          centers: {
+            centroid: { ...centroid, stats: computeStats(centroid, activePts) },
+            median:   { ...median,   stats: computeStats(median, activePts) },
+            minimax:  { ...minimax,  stats: computeStats(minimax, activePts) },
+          },
+        };
+      });
+      renderDock();
+      renderMapLayers();
+    }
+
+    function setEra(idx) {
+      state.eraIndex = Math.max(0, Math.min(ERAS.length - 1, idx));
+      renderDock();
+      renderMapLayers();
+    }
+
+    function setActiveCenter(kind) {
+      state.activeCenter = kind;
+      state.inspectedMemberId = null;
+      renderDock();
+      renderMapLayers();
+    }
+
+    function setExpanded(open) {
+      state.expanded = open;
+      dockEl.dataset.expanded = String(open);
+      btnExpandEl.setAttribute("aria-expanded", String(open));
+    }
+
+    function setOptionsOpen(open) {
+      state.optionsOpen = open;
+      popoverEl.hidden = !open;
+      btnOptionsEl.setAttribute("aria-expanded", String(open));
+    }
+
+    function toggleMember(id) {
+      if (state.enabledIds.has(id)) {
+        if (state.enabledIds.size <= 1) {
+          showToast("Keep at least 1 friend active");
+          renderDock();
+          return;
+        }
+        state.enabledIds.delete(id);
+      } else {
+        state.enabledIds.add(id);
+      }
+      recalculateAllEras();
+    }
+
+    // Wire events
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      applyTheme(state.theme === "dark" ? "light" : "dark");
+    });
+
+    document.getElementById("btn-fit").addEventListener("click", () => {
+      setOptionsOpen(false);
+      fitAllBounds();
+    });
+
+    btnOptionsEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setOptionsOpen(!state.optionsOpen);
+    });
+
+    document.getElementById("brand-pill").addEventListener("click", () => {
+      setOptionsOpen(false);
+      setExpanded(!state.expanded);
+    });
+
+    document.getElementById("sheet-handle").addEventListener("click", () => setExpanded(!state.expanded));
+    btnExpandEl.addEventListener("click", () => setExpanded(!state.expanded));
+    document.getElementById("summary-info").addEventListener("click", () => setExpanded(!state.expanded));
+
+    // Settings calculation method switcher
+    document.querySelectorAll(".method-tab").forEach((tab) => {
+      tab.addEventListener("click", () => setActiveCenter(tab.dataset.center));
+    });
+
+    // Timeline slider
+    timelineRangeEl.addEventListener("input", (e) => {
+      setEra(Number(e.target.value));
+    });
+
+    document.getElementById("btn-copy").addEventListener("click", () => {
+      const label = state.inspectedMemberId
+        ? BASE_MEMBERS.find((x) => x.id === state.inspectedMemberId)?.name
+        : CENTER_META[state.activeCenter].mapLabel;
+      copyText(sheetCoordsEl.textContent, label);
+    });
+
+    document.getElementById("opt-history").addEventListener("click", (e) => {
+      state.showHistory = !state.showHistory;
+      e.currentTarget.setAttribute("aria-pressed", String(state.showHistory));
+      renderMapLayers();
+    });
+
+    document.getElementById("opt-spokes").addEventListener("click", (e) => {
+      state.showSpokes = !state.showSpokes;
+      e.currentTarget.setAttribute("aria-pressed", String(state.showSpokes));
+      renderMapLayers();
+    });
+
+    document.getElementById("opt-circle").addEventListener("click", (e) => {
+      state.showCircle = !state.showCircle;
+      e.currentTarget.setAttribute("aria-pressed", String(state.showCircle));
+      renderMapLayers();
+    });
+
+    document.getElementById("opt-labels").addEventListener("click", (e) => {
+      state.showLabels = !state.showLabels;
+      document.body.dataset.labels = String(state.showLabels);
+      e.currentTarget.setAttribute("aria-pressed", String(state.showLabels));
+    });
+
+    document.getElementById("opt-map-labels").addEventListener("click", (e) => {
+      state.showMapLabels = !state.showMapLabels;
+      e.currentTarget.setAttribute("aria-pressed", String(state.showMapLabels));
+      syncBaseLayers();
+    });
+
+    optResetEl.addEventListener("click", () => {
+      state.enabledIds = new Set(BASE_MEMBERS.map((m) => m.id));
+      state.inspectedMemberId = null;
+      setOptionsOpen(false);
+      recalculateAllEras();
+      fitAllBounds();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (state.optionsOpen && !popoverEl.contains(e.target) && !btnOptionsEl.contains(e.target)) {
+        setOptionsOpen(false);
+      }
+    });
+
+    // Bootstrap
+    async function loadLocations() {
+      const resp = await fetch("/api/locations", { credentials: "same-origin" });
+      if (resp.status === 401) {
+        location.replace("/login");
+        return;
+      }
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status}`);
+      }
+      const payload = await resp.json();
+      BASE_MEMBERS = payload.members || [];
+      ERAS = (payload.eras || []).map((e, i) => ({ ...e, idx: i }));
+      if (!BASE_MEMBERS.length || !ERAS.length) {
+        throw new Error("Empty dataset");
+      }
+      state.enabledIds = new Set(BASE_MEMBERS.map((m) => m.id));
+      state.eraIndex = ERAS.length - 1;
+      recalculateAllEras();
+      if (hasLeaflet) fitAllBounds(false);
+    }
+
+    if (location.protocol.startsWith("http")) {
+      document.getElementById("opt-logout-div").hidden = false;
+      document.getElementById("opt-logout-form").hidden = false;
+    }
+    applyTheme(state.theme);
+    initMap();
+    loadLocations().catch((err) => {
+      console.error("Failed to load locations:", err);
+      summarySubEl.textContent = "Failed to load locations";
+      showToast("Could not load locations");
+    });
+  </script>
+</body>
+</html>

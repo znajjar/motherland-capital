@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" id="meta-theme-color" content="#f5f5f3" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Motherland — Sign In</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318181b'/%3E%3Cg fill='%23b91c1c' stroke='%23b91c1c'%3E%3Cpath stroke='none' d='M12.88 4.61 A10.6 10.6 0 1 1 8.44 22.43 A9.57 9.57 0 1 0 12.88 4.61 Z'/%3E%3Cline x1='10' y1='21.9' x2='5.6' y2='26.3' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='12.3' y1='11.9' x2='25.2' y2='24.8' stroke-width='2.7' stroke-linecap='round'/%3E%3Cpolygon stroke='none' points='8.34,13.03 11.17,15.86 15.41,11.62 15.34,8.86 13.22,8.15'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    try {
+      if (localStorage.getItem("motherland-theme") === "dark") {
+        document.documentElement.dataset.theme = "dark";
+      }
+    } catch {}
+  </script>
+
+  <style>
+    :root {
+      --bg: #f5f5f3;
+      --grid: rgba(24, 24, 27, 0.04);
+      --card: rgba(255, 255, 255, 0.94);
+      --input-bg: #fafaf9;
+      --border: rgba(24, 24, 27, 0.1);
+      --border-strong: rgba(24, 24, 27, 0.18);
+      --shadow: 0 12px 32px rgba(24, 24, 27, 0.07), 0 1px 2px rgba(24, 24, 27, 0.05);
+      --ink: #18181b;
+      --muted: #64646c;
+      --accent: #991b1b;
+      --btn-bg: #18181b;
+      --btn-hover: #27272a;
+      --btn-ink: #fafaf9;
+      --err-bg: rgba(153, 27, 27, 0.06);
+      --err-border: rgba(153, 27, 27, 0.22);
+      color-scheme: light;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b0b0d;
+      --grid: rgba(255, 255, 255, 0.03);
+      --card: rgba(20, 20, 23, 0.92);
+      --input-bg: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.3);
+      --ink: #ededeb;
+      --muted: #8e8e96;
+      --accent: #cf5555;
+      --btn-bg: #ededeb;
+      --btn-hover: #ffffff;
+      --btn-ink: #111113;
+      --err-bg: rgba(207, 85, 85, 0.1);
+      --err-border: rgba(207, 85, 85, 0.28);
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 40px 40px;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .theme-btn {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: border-color 140ms ease;
+    }
+
+    .theme-btn:hover { border-color: var(--border-strong); }
+    .theme-btn svg { width: 17px; height: 17px; display: block; }
+    html[data-theme="light"] .icon-sun { display: none; }
+    html[data-theme="dark"] .icon-moon { display: none; }
+
+    .card {
+      width: 100%;
+      max-width: 356px;
+      padding: 28px 24px 24px;
+      border-radius: 16px;
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+
+    .logo svg { width: 24px; height: 24px; display: block; }
+
+    h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .sub {
+      margin: -4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .error {
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      height: 44px;
+      padding: 0 42px 0 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--input-bg);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    input:focus {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 2px color-mix(in oklch, var(--ink) 12%, transparent);
+    }
+
+    .peek-btn {
+      position: absolute;
+      right: 5px;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 8px;
+      background: none;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .peek-btn:hover { color: var(--ink); }
+    .peek-btn svg { width: 16px; height: 16px; display: block; }
+
+    .submit-btn {
+      height: 44px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: background 140ms ease, transform 100ms ease;
+    }
+
+    .submit-btn:hover { background: var(--btn-hover); }
+    .submit-btn:active { transform: scale(0.99); }
+  </style>
+</head>
+<body>
+  <button class="theme-btn" id="theme-btn" type="button" aria-label="Switch light and dark mode">
+    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+    </svg>
+    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  </button>
+
+  <main class="card">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <defs>
+            <mask id="hs-cutout">
+              <rect width="32" height="32" fill="#fff" />
+              <line x1="12.3" y1="11.9" x2="25.2" y2="24.8" stroke="#000" stroke-width="5.1" stroke-linecap="round" />
+            </mask>
+          </defs>
+          <g mask="url(#hs-cutout)">
+            <path d="M12.88 4.61 A10.6 10.6 0 1 1 8.44 22.43 A9.57 9.57 0 1 0 12.88 4.61 Z" fill="currentColor" />
+            <line x1="10.0" y1="21.9" x2="5.6" y2="26.3" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          </g>
+          <line x1="12.3" y1="11.9" x2="25.2" y2="24.8" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" />
+          <polygon points="8.34,13.03 11.17,15.86 15.41,11.62 15.34,8.86 13.22,8.15" fill="currentColor" />
+        </svg>
+      </div>
+      <h1>Motherland</h1>
+      <p class="sub">Enter password to continue</p>
+    </div>
+
+    <!--__ERROR_BLOCK__-->
+
+    <form method="post" action="/login" autocomplete="on">
+      <input type="text" name="username" value="motherland" autocomplete="username" hidden aria-hidden="true" tabindex="-1" />
+      <div class="field">
+        <input
+          id="pw"
+          name="password"
+          type="password"
+          placeholder="Password"
+          autocomplete="current-password"
+          required
+          autofocus
+        />
+        <button class="peek-btn" id="peek" type="button" aria-label="Show password">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+      </div>
+      <button class="submit-btn" type="submit">Continue</button>
+    </form>
+  </main>
+
+  <script>
+    const syncMeta = () => {
+      const dark = document.documentElement.dataset.theme === "dark";
+      document.getElementById("meta-theme-color").setAttribute("content", dark ? "#0b0b0d" : "#f5f5f3");
+    };
+    syncMeta();
+
+    document.getElementById("theme-btn").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("motherland-theme", next); } catch {}
+      syncMeta();
+    });
+
+    const pw = document.getElementById("pw");
+    const peek = document.getElementById("peek");
+    peek.addEventListener("click", () => {
+      const showing = pw.type === "text";
+      pw.type = showing ? "password" : "text";
+      peek.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+      pw.focus();
+    });
+  </script>
+</body>
+</html>
