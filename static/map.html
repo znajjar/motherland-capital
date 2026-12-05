@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" id="meta-theme-color" content="#f5f5f3" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="Motherland friend group map with historical timeline and midpoint trajectory." />
+  <title>Motherland</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318181b'/%3E%3Cg fill='%23b91c1c' stroke='%23b91c1c'%3E%3Cpath stroke='none' d='M12.88 4.61 A10.6 10.6 0 1 1 8.44 22.43 A9.57 9.57 0 1 0 12.88 4.61 Z'/%3E%3Cline x1='10' y1='21.9' x2='5.6' y2='26.3' stroke-width='3' stroke-linecap='round'/%3E%3Cline x1='12.3' y1='11.9' x2='25.2' y2='24.8' stroke-width='2.7' stroke-linecap='round'/%3E%3Cpolygon stroke='none' points='8.34,13.03 11.17,15.86 15.41,11.62 15.34,8.86 13.22,8.15'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+
+  <link rel="stylesheet" href="/static/css/map.css" />
+  <script type="module" src="/static/js/main.js"></script>
+</head>
+<body data-labels="true">
+  <!-- Full-Viewport Interactive Map -->
+  <main id="map" aria-label="Full-page map of Motherland locations and history"></main>
+
+  <!-- Floating Top Bar -->
+  <header class="top-bar">
+    <button class="brand-pill" id="brand-pill" type="button" aria-label="Toggle Motherland details">
+      <span class="logo-badge" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <defs>
+            <mask id="hs-cutout">
+              <rect width="32" height="32" fill="#fff" />
+              <line x1="12.3" y1="11.9" x2="25.2" y2="24.8" stroke="#000" stroke-width="5.1" stroke-linecap="round" />
+            </mask>
+          </defs>
+          <g mask="url(#hs-cutout)">
+            <path d="M12.88 4.61 A10.6 10.6 0 1 1 8.44 22.43 A9.57 9.57 0 1 0 12.88 4.61 Z" fill="currentColor" />
+            <line x1="10.0" y1="21.9" x2="5.6" y2="26.3" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          </g>
+          <line x1="12.3" y1="11.9" x2="25.2" y2="24.8" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" />
+          <polygon points="8.34,13.03 11.17,15.86 15.41,11.62 15.34,8.86 13.22,8.15" fill="currentColor" />
+        </svg>
+      </span>
+      <span class="brand-title">Motherland</span>
+      <span class="brand-count" id="brand-count">—</span>
+    </button>
+
+    <div class="top-actions">
+      <button class="fab-btn" id="btn-theme" type="button" aria-label="Switch light and dark mode" title="Toggle light/dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+        </svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+      </button>
+
+      <button class="fab-btn" id="btn-fit" type="button" aria-label="Fit all locations" title="Fit all locations">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" />
+          <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+        </svg>
+      </button>
+
+      <button class="fab-btn" id="btn-options" type="button" aria-label="Settings and map options" aria-expanded="false" aria-controls="options-popover" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+          <circle cx="9" cy="7" r="2" fill="currentColor" />
+          <circle cx="15" cy="12" r="2" fill="currentColor" />
+          <circle cx="10" cy="17" r="2" fill="currentColor" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Settings Popover -->
+  <div class="options-popover" id="options-popover" role="menu" hidden>
+    <div class="opt-label">Calculation Method</div>
+    <div class="method-tabs" role="radiogroup" aria-label="Calculation method">
+      <button class="method-tab" data-center="centroid" role="radio" aria-checked="false" type="button">
+        <span class="tab-dot" style="background: var(--crimson);"></span>
+        Centroid
+      </button>
+      <button class="method-tab" data-center="median" role="radio" aria-checked="true" type="button">
+        <span class="tab-diamond" style="background: var(--gold);"></span>
+        Median
+      </button>
+      <button class="method-tab" data-center="minimax" role="radio" aria-checked="false" type="button">
+        <span class="tab-ring"></span>
+        Minimax
+      </button>
+    </div>
+    <p class="method-desc" id="method-desc" aria-live="polite">Geometric median minimizing total travel distance across the group — resists outliers and anchors Motherland Capital.</p>
+
+    <div class="opt-divider"></div>
+
+    <button class="opt-row" id="opt-history" type="button" aria-pressed="true">
+      <span>History trail</span>
+      <span class="opt-switch" aria-hidden="true"></span>
+    </button>
+    <button class="opt-row" id="opt-spokes" type="button" aria-pressed="true">
+      <span>Distance spokes</span>
+      <span class="opt-switch" aria-hidden="true"></span>
+    </button>
+    <button class="opt-row" id="opt-circle" type="button" aria-pressed="true">
+      <span>Minimax circle</span>
+      <span class="opt-switch" aria-hidden="true"></span>
+    </button>
+    <button class="opt-row" id="opt-labels" type="button" aria-pressed="true">
+      <span>Pin labels</span>
+      <span class="opt-switch" aria-hidden="true"></span>
+    </button>
+    <button class="opt-row" id="opt-map-labels" type="button" aria-pressed="true">
+      <span>Map labels</span>
+      <span class="opt-switch" aria-hidden="true"></span>
+    </button>
+
+    <div class="opt-divider" id="opt-reset-div" hidden></div>
+    <button class="opt-reset" id="opt-reset" type="button" hidden>Reset all friends</button>
+
+    <div class="opt-divider" id="opt-logout-div" hidden></div>
+    <form method="post" action="/logout" id="opt-logout-form" hidden style="margin:0;">
+      <button class="opt-row" type="submit" style="width:100%; color:var(--ink-muted);">
+        <span>Lock map</span>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      </button>
+    </form>
+  </div>
+
+  <!-- Compact Floating Bottom Dock -->
+  <section class="dock-wrap" aria-label="Timeline and midpoint details">
+    <div class="dock" id="dock" data-expanded="false">
+      <button class="sheet-handle-btn" id="sheet-handle" type="button" aria-label="Expand or collapse details">
+        <span></span>
+      </button>
+
+      <div class="timeline-box" id="timeline-box">
+        <div class="timeline-track-area">
+          <div class="timeline-slider-wrap">
+            <input
+              class="timeline-range"
+              id="timeline-range"
+              type="range"
+              min="0"
+              max="0"
+              step="1"
+              value="0"
+              aria-label="Scroll through Motherland history"
+            />
+          </div>
+          <div class="timeline-ticks" id="timeline-ticks"></div>
+        </div>
+      </div>
+
+      <div class="summary-bar">
+        <div class="summary-info" id="summary-info">
+          <div class="summary-primary">
+            <span id="summary-primary">Motherland Capital</span>
+            <span class="event-chip" id="event-chip"></span>
+          </div>
+          <div class="summary-sub" id="summary-sub">Loading locations…</div>
+        </div>
+        <div class="summary-actions">
+          <a class="pill-action" id="summary-maps" href="#" target="_blank" rel="noopener noreferrer" title="Open in Google Maps">
+            Maps ↗
+          </a>
+          <button class="pill-action" id="btn-expand" type="button" aria-expanded="false" aria-label="Show friends list">
+            <span id="expand-label">—</span>
+            <svg class="expand-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12.5 10 7.5 15 12.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sheet-body" id="sheet-body">
+        <div class="move-banner" id="move-banner"></div>
+
+        <div class="coords-row">
+          <span id="sheet-coords">—</span>
+          <button class="pill-action" id="btn-copy" type="button" style="height: 26px; padding: 0 9px; font-size: 11.5px;">Copy</button>
+        </div>
+
+        <div class="stats-strip" id="stats-strip"></div>
+
+        <div class="list-head">
+          <span>Friends · by <span id="sort-origin">Motherland Capital</span></span>
+          <span>Tap ✓ to toggle</span>
+        </div>
+        <div class="members-list" id="members-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" data-open="false"></div>
+</body>
+</html>

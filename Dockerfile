@@ -1,7 +1,8 @@
 FROM python:3.13-alpine
 
 WORKDIR /app
-COPY server.py login.html index.html ./
+COPY app ./app
+COPY static ./static
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -13,4 +14,4 @@ USER nobody
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1
 
-CMD ["python3", "/app/server.py"]
+CMD ["python3", "-m", "app"]
